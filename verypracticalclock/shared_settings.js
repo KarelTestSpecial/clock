@@ -1,7 +1,11 @@
 // Gedeelde standaardinstellingen en helpers voor klok- en instellingenvenster.
 
+// Per-weergave-sleutels: deze instellingen verschillen tussen 'digital' en
+// 'analog' en worden mee geswitcht/opgeslagen in kleurenschemas. klokPositie en
+// grootteTijd zijn geen kleuren, maar horen wel bij het per-modus-schema.
 const KLEUR_KEYS = [
     'klokPositie',
+    'grootteTijd',
     'kleurTijd',
     'kleurDatum',
     'kleurBatterij',
@@ -14,6 +18,7 @@ const KLEUR_KEYS = [
 const standaardKleurenschemas = {
     digital: {
         klokPositie: 'top-left',
+        grootteTijd: 3.2,
         kleurTijd: '#39FF14',
         kleurDatum: '#B0B0B0',
         kleurBatterij: '#B0B0B0',
@@ -24,6 +29,7 @@ const standaardKleurenschemas = {
     },
     analog: {
         klokPositie: 'top-left',
+        grootteTijd: 3.2,
         kleurTijd: '#39FF14',
         kleurDatum: '#B0B0B0',
         kleurBatterij: '#B0B0B0',
@@ -98,15 +104,18 @@ function extractKleurenFromSettings(settings) {
 function normalizeKleurenschemas(rawSchemas, legacyTopLevelColors, activeMode = 'digital') {
     if (rawSchemas && (rawSchemas.digital || rawSchemas.analog)) {
         const legacyPos = legacyTopLevelColors?.klokPositie;
+        const legacyGrootte = legacyTopLevelColors?.grootteTijd;
         return {
             digital: {
                 ...standaardKleurenschemas.digital,
                 ...(activeMode === 'digital' && legacyPos && !rawSchemas.digital?.klokPositie ? { klokPositie: legacyPos } : {}),
+                ...(activeMode === 'digital' && legacyGrootte !== undefined && rawSchemas.digital?.grootteTijd === undefined ? { grootteTijd: legacyGrootte } : {}),
                 ...(rawSchemas.digital || {})
             },
             analog: {
                 ...standaardKleurenschemas.analog,
                 ...(activeMode === 'analog' && legacyPos && !rawSchemas.analog?.klokPositie ? { klokPositie: legacyPos } : {}),
+                ...(activeMode === 'analog' && legacyGrootte !== undefined && rawSchemas.analog?.grootteTijd === undefined ? { grootteTijd: legacyGrootte } : {}),
                 ...(rawSchemas.analog || {})
             }
         };

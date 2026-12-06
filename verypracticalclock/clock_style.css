@@ -243,6 +243,7 @@ body.position-bottom-right #batterij-status {
     margin-left: 0.1em;
     transform: translateY(-50%);
     display: flex;
+    flex-direction: column;
     align-items: center;
     gap: max(0.08em, 3px);
     line-height: 0;

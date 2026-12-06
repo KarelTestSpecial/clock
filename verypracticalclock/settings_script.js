@@ -235,6 +235,8 @@ function updateToggleButtonTexts() {
 function applySchemaInputs(schema) {
     const kleuren = { ...standaardKleurenschemas.digital, ...(schema || {}) };
     if (klokPositieSelect) klokPositieSelect.value = kleuren.klokPositie || standaardInstellingen.klokPositie;
+    if (grootteTijdInput) grootteTijdInput.value = kleuren.grootteTijd;
+    if (weergaveGrootteTijd) weergaveGrootteTijd.textContent = `${kleuren.grootteTijd}em`;
     if (kleurTijdInput) kleurTijdInput.value = kleuren.kleurTijd;
     if (kleurDatumInput) kleurDatumInput.value = kleuren.kleurDatum;
     if (kleurBatterijInput) kleurBatterijInput.value = kleuren.kleurBatterij;
@@ -564,7 +566,15 @@ function setupEventListeners() {
     });
 
     if (fontTijdInput) fontTijdInput.addEventListener('input', (e) => chrome.storage.local.set({ fontTijd: e.target.value }));
-    bindRangeSetting(grootteTijdInput, 'grootteTijd', weergaveGrootteTijd, 'em');
+    // grootteTijd is per-weergave (digital/analog): opslaan in het actieve schema,
+    // zodat de waarde meeswitcht tussen analoog en digitaal.
+    if (grootteTijdInput) {
+        grootteTijdInput.addEventListener('input', async (e) => {
+            const value = parseFloat(e.target.value);
+            if (weergaveGrootteTijd) weergaveGrootteTijd.textContent = `${value}em`;
+            await saveWeergaveSetting('grootteTijd', value);
+        });
+    }
     bindRangeSetting(paddingBovenTijdInput, 'paddingBovenTijd', weergavePaddingBovenTijd, 'px', true);
     bindRangeSetting(paddingOnderTijdInput, 'paddingOnderTijd', weergavePaddingOnderTijd, 'px', true);
 

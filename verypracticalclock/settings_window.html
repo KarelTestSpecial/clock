@@ -15,16 +15,16 @@
     </header>
 
     <nav class="settings-tabs" role="tablist" aria-label="Settings">
-        <button type="button" class="tab-btn active" role="tab" id="tab-clock" aria-selected="true" aria-controls="panel-clock" tabindex="0"></button>
+        <button type="button" class="tab-btn active" role="tab" id="tab-alarms" aria-selected="true" aria-controls="panel-alarms" tabindex="0"></button>
+        <button type="button" class="tab-btn" role="tab" id="tab-clock" aria-selected="false" aria-controls="panel-clock" tabindex="-1"></button>
         <button type="button" class="tab-btn" role="tab" id="tab-colors" aria-selected="false" aria-controls="panel-colors" tabindex="-1"></button>
         <button type="button" class="tab-btn" role="tab" id="tab-date-battery" aria-selected="false" aria-controls="panel-date-battery" tabindex="-1"></button>
-        <button type="button" class="tab-btn" role="tab" id="tab-alarms" aria-selected="false" aria-controls="panel-alarms" tabindex="-1"></button>
         <button type="button" class="tab-btn" role="tab" id="tab-notepad" aria-selected="false" aria-controls="panel-notepad" tabindex="-1"></button>
     </nav>
 
     <main class="settings-body">
-        <!-- Tab 1: Klok -->
-        <section class="tab-panel" id="panel-clock" role="tabpanel" aria-labelledby="tab-clock">
+        <!-- Tab 2: Klok -->
+        <section class="tab-panel hidden" id="panel-clock" role="tabpanel" aria-labelledby="tab-clock">
             <div class="setting-card">
                 <h2 id="timeLabel">Time</h2>
                 <div class="field">
@@ -106,7 +106,7 @@
             </div>
         </section>
 
-        <!-- Tab 2: Kleuren -->
+        <!-- Tab 3: Kleuren -->
         <section class="tab-panel hidden" id="panel-colors" role="tabpanel" aria-labelledby="tab-colors">
             <p class="scheme-hint" id="scheme-hint-text"></p>
             <div class="setting-card">
@@ -141,7 +141,7 @@
             </div>
         </section>
 
-        <!-- Tab 3: Datum & Batterij -->
+        <!-- Tab 4: Datum & Batterij -->
         <section class="tab-panel hidden" id="panel-date-battery" role="tabpanel" aria-labelledby="tab-date-battery">
             <div class="setting-card">
                 <h2 id="dateLabel">Date</h2>
@@ -203,8 +203,8 @@
             </div>
         </section>
 
-        <!-- Tab 4: Alarmen -->
-        <section class="tab-panel hidden" id="panel-alarms" role="tabpanel" aria-labelledby="tab-alarms">
+        <!-- Tab 1: Alarmen -->
+        <section class="tab-panel" id="panel-alarms" role="tabpanel" aria-labelledby="tab-alarms">
             <div class="setting-card">
                 <div class="card-header-row">
                     <h2>Alarm 1</h2>
