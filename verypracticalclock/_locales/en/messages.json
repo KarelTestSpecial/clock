@@ -3,7 +3,7 @@
         "message": "Very Practical Clock & Notepad"
     },
     "extDescription": {
-        "message": "A clean, customizable on-top clock with a multi-tab notepad — great for notes, reminders and drafting AI chat prompts."
+        "message": "A customizable digital & analog clock with a multi-tab notepad — great for notes, reminders and drafting AI prompts."
     },
     "htmlPageTitle": {
         "message": "Clock Tab"
@@ -32,8 +32,71 @@
     "settingsTitleText": {
         "message": "Settings"
     },
+    "tabClock": {
+        "message": "Clock"
+    },
+    "tabColors": {
+        "message": "Colors"
+    },
+    "tabDateBattery": {
+        "message": "Date & Battery"
+    },
+    "tabAlarms": {
+        "message": "Alarms"
+    },
+    "tabNotepad": {
+        "message": "Notepad"
+    },
+    "settingsVisibilityLabel": {
+        "message": "Visibility"
+    },
+    "settingsTypographyLabel": {
+        "message": "Typography & Spacing"
+    },
+    "activeSchemeDigital": {
+        "message": "Active scheme: Digital"
+    },
+    "activeSchemeAnalog": {
+        "message": "Active scheme: Analog"
+    },
+    "schemeHintText": {
+        "message": "Colors and clock position are saved separately for digital and analog."
+    },
+    "alarmSoundLabel": {
+        "message": "Sound"
+    },
+    "alarmDurationLabel": {
+        "message": "Duration (sec)"
+    },
+    "contextMenuEnableLabel": {
+        "message": "Right-click menu"
+    },
+    "notepadAddPosLabel": {
+        "message": "Add new text"
+    },
     "timeFontLabel": {
         "message": "Time Font"
+    },
+    "timeLabel": {
+        "message": "Time"
+    },
+    "dateLabel": {
+        "message": "Date"
+    },
+    "batteryLabel": {
+        "message": "Battery"
+    },
+    "notepadLabel": {
+        "message": "Notepad"
+    },
+    "clockDisplayLabel": {
+        "message": "Clock Display"
+    },
+    "clockDisplayDigital": {
+        "message": "Digital (digits)"
+    },
+    "clockDisplayAnalog": {
+        "message": "Analog (hands)"
     },
     "timeSizeLabelText": {
         "message": "Time Size"
@@ -186,10 +249,10 @@
         "message": "BOTTOM"
     },
     "notificationUpdateTitle": {
-        "message": "Update complete"
+        "message": "New in v3.6: Analog & Digital Clock"
     },
     "notificationUpdateMessage": {
-        "message": "Notepad keyboard shortcuts (Alt+E/Alt+R) and context menu research features are now available! Check Settings."
+        "message": "Switch between digits or hands (Settings → Time) or double-click the clock. Analog and digital each keep their own color scheme and clock position! Click here to open Settings."
     },
     "lblContextMenuGroup": {
         "message": "Context Menu Option"

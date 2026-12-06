@@ -128,17 +128,7 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
 });
 
 chrome.notifications.onClicked.addListener(async () => {
-    const existingWindow = await findClockWindow();
-    if (existingWindow) {
-        await chrome.windows.update(existingWindow.id, { focused: true });
-        const tabs = await chrome.tabs.query({ windowId: existingWindow.id });
-        const clockTab = tabs.find(tab => tab.url.includes("clock_window.html"));
-        if (clockTab) {
-            chrome.tabs.sendMessage(clockTab.id, { action: 'open-settings' });
-        }
-    } else {
-        await createClockWindow("?openSettings=true");
-    }
+    await openSettingsWindow();
 });
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
@@ -172,15 +162,49 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 
 // --- Window Management ---
 
-async function findClockWindow() {
+async function findExtensionWindow(path) {
     const windows = await chrome.windows.getAll({ populate: true });
-    const clockWindowUrl = chrome.runtime.getURL("clock_window.html");
+    const targetUrl = chrome.runtime.getURL(path);
     for (const window of windows) {
-        if (window.tabs && window.tabs.some(tab => tab.url === clockWindowUrl)) {
+        if (window.tabs && window.tabs.some(tab => tab.url && tab.url.startsWith(targetUrl))) {
             return window;
         }
     }
     return null;
+}
+
+async function findClockWindow() {
+    return findExtensionWindow("clock_window.html");
+}
+
+async function openSettingsWindow() {
+    const existingSettings = await findExtensionWindow("settings_window.html");
+    if (existingSettings) {
+        await chrome.windows.update(existingSettings.id, { focused: true });
+        return existingSettings;
+    }
+
+    const width = 460;
+    const height = 580;
+    const screenInfo = await chrome.system.display.getInfo();
+    const primaryDisplay = screenInfo.find(display => display.isPrimary) || screenInfo[0];
+    const createData = {
+        url: chrome.runtime.getURL("settings_window.html"),
+        type: "popup",
+        width,
+        height,
+        focused: true
+    };
+    if (primaryDisplay) {
+        createData.left = Math.max(0, Math.round((primaryDisplay.bounds.width - width) / 2));
+        createData.top = Math.max(0, Math.round((primaryDisplay.bounds.height - height) / 2));
+    }
+
+    try {
+        return await chrome.windows.create(createData);
+    } catch (error) {
+        return null;
+    }
 }
 
 async function createClockWindow(query = "") {
@@ -235,6 +259,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         stopSoundOffscreen();
     } else if (request.action === 'redraw-icon') {
         drawTimeIcon();
+    } else if (request.action === 'open-settings-window') {
+        openSettingsWindow();
     }
     return false;
 });

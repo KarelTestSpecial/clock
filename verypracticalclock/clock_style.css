@@ -169,6 +169,61 @@ body.position-bottom-right #batterij-status {
     font-size: 3em;
     color: limegreen;
     margin-top: 0;
+    user-select: none;
+}
+
+#tijd-analoog {
+    display: block;
+    width: 2.4em;
+    height: 2.4em;
+}
+
+#tijd-analoog .klok-rand {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-opacity: 0.45;
+}
+
+#tijd-analoog .klok-markering-uur {
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-opacity: 0.85;
+}
+
+#tijd-analoog .klok-markering-kwartier {
+    stroke-width: 2.8;
+    stroke-opacity: 1;
+}
+
+#tijd-analoog .klok-markering-minuut {
+    stroke: currentColor;
+    stroke-width: 0.9;
+    stroke-linecap: round;
+    stroke-opacity: 0.35;
+}
+
+#tijd-analoog .klok-wijzer {
+    stroke: currentColor;
+    stroke-linecap: round;
+}
+
+#tijd-analoog .klok-wijzer-uur {
+    stroke-width: 4.5;
+}
+
+#tijd-analoog .klok-wijzer-minuut {
+    stroke-width: 3;
+}
+
+#tijd-analoog .klok-wijzer-seconde {
+    stroke-width: 1.4;
+    stroke-opacity: 0.8;
+}
+
+#tijd-analoog .klok-middenpunt {
+    fill: currentColor;
 }
 
 #datum {
@@ -446,127 +501,6 @@ button:hover {
     background-color: #555;
 }
 
-.instellingen-paneel {
-    margin-top: 10px;
-    padding: 10px 10px 10px 9px;
-    border: 1px solid #444;
-    background-color: #282828;
-    color: #eee;
-    width: auto;
-    /* Width determined by content */
-    box-sizing: border-box;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-}
-
-.instellingen-paneel.hidden {
-    display: none !important;
-}
-
-.instellingen-paneel h3 {
-    margin: 0 0 10px 0;
-    font-size: 1.1em;
-    text-align: center;
-    grid-column: 1 / -1;
-    /* Make title span all columns */
-}
-
-.instelling-groep {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    border: 1px solid #444;
-    padding: 8px;
-    border-radius: 4px;
-    flex: 1;
-}
-
-.bottom-settings {
-    margin-top: auto;
-}
-
-.instelling-groep h4 {
-    margin: 0 0 8px 0;
-    font-size: 1.1em;
-    text-align: center;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    padding-bottom: 4px;
-}
-
-.instelling-groep h4:not(:first-child) {
-    margin-top: 15px;
-}
-
-.instellingen-paneel label {
-    display: block;
-    margin-bottom: 3px;
-    font-size: 0.9em;
-}
-
-.instellingen-paneel input,
-.instellingen-paneel select {
-    width: 100%;
-    padding: 5px;
-    box-sizing: border-box;
-    background-color: #333;
-    border: 1px solid #555;
-    color: #eee;
-    font-size: 1em;
-    margin-bottom: 8px;
-}
-
-.instellingen-paneel input[type="range"] {
-    padding: 0;
-}
-
-.setting-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 5px;
-    width: 100%;
-}
-
-/* The field labels of the context menu section were removed: the toggle
-   buttons now fill the row, so both are equally wide and the current
-   state (AAN/UIT, BOVENAAN/ONDERAAN) reads as one clear column. */
-.setting-row button {
-    flex: 1 1 auto;
-    min-width: 80px;
-    padding: 4px 8px;
-}
-
-.instellingen-paneel input.flatpickr-input {
-    cursor: pointer;
-    text-align: center;
-}
-
-.knoppen-container {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    /* 2 columns */
-    grid-template-rows: repeat(4, 1fr);
-    /* Make rows fill space evenly */
-    gap: 6px;
-    grid-column: span 2;
-    /* Span across two grid columns */
-}
-
-.knoppen-container button {
-    width: 100%;
-    padding: 6px 8px;
-    /* Consistent padding for all buttons */
-    font-size: 0.9em;
-    height: 100%;
-    /* Ensure button fills its grid cell height */
-    display: flex;
-    /* Use flex to center text vertically */
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-}
-
 #status-message {
     position: fixed;
     bottom: 20px;
@@ -586,50 +520,6 @@ button:hover {
 #status-message.visible {
     opacity: 1;
     visibility: visible;
-}
-
-.switch {
-    position: relative;
-    display: inline-block;
-    width: 40px;
-    height: 22px;
-    align-self: center;
-}
-
-.switch input {
-    display: none;
-}
-
-.slider {
-    position: absolute;
-    cursor: pointer;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: #555;
-    transition: .4s;
-    border-radius: 22px;
-}
-
-.slider:before {
-    position: absolute;
-    content: "";
-    height: 16px;
-    width: 16px;
-    left: 3px;
-    bottom: 3px;
-    background-color: white;
-    transition: .4s;
-    border-radius: 50%;
-}
-
-input:checked+.slider {
-    background-color: #39FF14;
-}
-
-input:checked+.slider:before {
-    transform: translateX(18px);
 }
 
 /* --- Screensaver --- */
@@ -658,7 +548,6 @@ body.screensaver-active {
 
 .screensaver-active #knoppen-wrapper,
 .screensaver-active #snel-icoontjes,
-.screensaver-active .instellingen-paneel,
 .screensaver-active #notepad-container {
     display: none !important;
 }
@@ -666,37 +555,6 @@ body.screensaver-active {
 body.alarm-active {
     background-color: red !important;
     transition: background-color 0.2s ease-in-out;
-}
-
-/* Visueel onderscheid voor save/restore knoppen */
-#bewaar-favoriet,
-#herstel-favoriet,
-#herstel-standaard,
-#download-notepad {
-    background-color: #888888;
-    /* Duidelijk lichter grijs voor dark mode */
-}
-
-#download-notepad {
-    background-color: #444;
-    color: #eee;
-    border: 1px solid #666;
-    border-radius: 4px;
-    padding: 8px;
-    margin-top: 15px;
-    cursor: pointer;
-    width: 100%;
-    font-size: 0.9em;
-    transition: background-color 0.2s;
-}
-
-#download-notepad:hover {
-    background-color: #555;
-}
-
-#klok-positie-select,
-#breedte-batterij {
-    margin-bottom: 0;
 }
 
 #stop-alarm {
@@ -710,42 +568,6 @@ body.alarm-active {
 
 .hidden {
     display: none !important;
-}
-/* Storage Monitor Styles */
-#storage-monitor {
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px dashed #555;
-}
-
-#storage-text {
-    font-size: 0.8em;
-    color: #aaa;
-    display: block;
-    margin-bottom: 4px;
-}
-
-#storage-bar-container {
-    width: 100%;
-    height: 6px;
-    background-color: #333;
-    border-radius: 3px;
-    overflow: hidden;
-}
-
-#storage-bar-fill {
-    height: 100%;
-    width: 0%;
-    background-color: #888;
-    transition: width 0.3s ease, background-color 0.3s ease;
-}
-
-#storage-bar-fill.warning {
-    background-color: #ffaa00;
-}
-
-#storage-bar-fill.critical {
-    background-color: #ff4444;
 }
 
 /* --- Help Button & Modal Styles --- */

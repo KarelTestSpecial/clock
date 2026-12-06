@@ -3,7 +3,7 @@
         "message": "Zeer Praktische Klok & Notitieboekje"
     },
     "extDescription": {
-        "message": "Nette, aanpasbare klok-bovenaan met multi-tab notitieblok — ideaal voor notities, herinneringen en het opstellen van AI-prompts."
+        "message": "Aanpasbare digitale & analoge klok met multi-tab kladblok — ideaal voor notities, herinneringen en AI-prompts."
     },
     "htmlPageTitle": {
         "message": "Klok Tab"
@@ -32,8 +32,71 @@
     "settingsTitleText": {
         "message": "Instellingen"
     },
+    "tabClock": {
+        "message": "Klok"
+    },
+    "tabColors": {
+        "message": "Kleuren"
+    },
+    "tabDateBattery": {
+        "message": "Datum & Batterij"
+    },
+    "tabAlarms": {
+        "message": "Alarmen"
+    },
+    "tabNotepad": {
+        "message": "Kladblok"
+    },
+    "settingsVisibilityLabel": {
+        "message": "Zichtbaarheid"
+    },
+    "settingsTypographyLabel": {
+        "message": "Typografie & Afstand"
+    },
+    "activeSchemeDigital": {
+        "message": "Actief schema: Digitaal"
+    },
+    "activeSchemeAnalog": {
+        "message": "Actief schema: Analoog"
+    },
+    "schemeHintText": {
+        "message": "Kleuren en klokpositie worden apart bewaard voor digitaal en analoog."
+    },
+    "alarmSoundLabel": {
+        "message": "Geluid"
+    },
+    "alarmDurationLabel": {
+        "message": "Duur (sec)"
+    },
+    "contextMenuEnableLabel": {
+        "message": "Rechtermuisknop-menu"
+    },
+    "notepadAddPosLabel": {
+        "message": "Nieuwe tekst toevoegen"
+    },
     "timeFontLabel": {
         "message": "Tijd Lettertype"
+    },
+    "timeLabel": {
+        "message": "Tijd"
+    },
+    "dateLabel": {
+        "message": "Datum"
+    },
+    "batteryLabel": {
+        "message": "Batterij"
+    },
+    "notepadLabel": {
+        "message": "Kladblok"
+    },
+    "clockDisplayLabel": {
+        "message": "Klokweergave"
+    },
+    "clockDisplayDigital": {
+        "message": "Digitaal (cijfers)"
+    },
+    "clockDisplayAnalog": {
+        "message": "Analoog (wijzers)"
     },
     "timeSizeLabelText": {
         "message": "Tijd Grootte"
@@ -186,10 +249,10 @@
         "message": "ONDERAAN"
     },
     "notificationUpdateTitle": {
-        "message": "Update compleet"
+        "message": "Nieuw in v3.6: Analoge & Digitale Klok"
     },
     "notificationUpdateMessage": {
-        "message": "Kladblok-sneltoetsen (Alt+E/Alt+R) en de contextmenu research-opties zijn nu beschikbaar! Bekijk de instellingen."
+        "message": "Kies tussen cijfers of wijzers (Instellingen → Tijd) of dubbelklik op de klok om te wisselen. Analoog en digitaal bewaren elk hun eigen kleurenschema en klokpositie! Klik hier om Instellingen te openen."
     },
     "lblContextMenuGroup": {
         "message": "Context menu optie"

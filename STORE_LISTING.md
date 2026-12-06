@@ -1,9 +1,10 @@
-Very Practical Clock & Notepad is a clean, highly customizable digital clock that opens in its own minimal window — plus a genuinely useful multi-tab notepad right next to it.
+Very Practical Clock & Notepad is a clean, highly customizable digital and analog clock that opens in its own minimal window — plus a genuinely useful multi-tab notepad right next to it.
 
 The notepad is more than an afterthought. Because the window stays open beside whatever you're doing and autosaves every keystroke, many people use it as a safe scratchpad for drafting AI chat prompts: write and refine your prompt for ChatGPT, Claude or Gemini here first, switch between drafts with the keyboard, then copy it over when it's ready — no half-finished prompt lost to a stray Enter or Ctrl+C.
 
 ⏰ THE CLOCK
-• Large, easy-to-read digital clock with optional seconds, date, day and year.
+• Switch between a crisp digital clock (digits) and a clean analog clock (hands) — from Settings or simply by double-clicking the clock.
+• Optional seconds (digits or second hand), date, day of the week and year.
 • Battery percentage display.
 • Two persistent alarms with a modern time picker and custom sounds.
 • Screensaver mode that gently moves the clock to prevent burn-in.
@@ -17,9 +18,9 @@ The notepad is more than an afterthought. Because the window stays open beside w
 • Export your notes to a .txt file anytime.
 
 🎨 MAKE IT YOURS
-• Independent fonts, sizes and colors for the time, date, battery and notepad.
-• Custom background and panel colors, padding and alignment.
-• Save your look as a Favorite and restore it in one click.
+• Separate color schemes and clock positions for digital and analog display — switch modes anytime and each view automatically loads its own saved colors (clock, date, battery, notepad, backgrounds and toolbar icon) and screen position.
+• Independent fonts, sizes, padding and alignment.
+• Save your look (including both mode schemes) as a Favorite and restore it in one click.
 
 🔒 PRIVATE BY DESIGN
 Everything is stored locally on your device via chrome.storage. No accounts, no tracking, no network requests.

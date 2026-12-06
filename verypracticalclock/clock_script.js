@@ -1,239 +1,62 @@
 
 // Globale DOM Element Referenties (na DOMContentLoaded)
-let tijdElement, datumElement, toggleSecondenKnop, toonInstellingenKnop, instellingenPaneel, batterijStatusElement, toggleBatterijKnop, toggleDagNaamKnop, toggleJaarKnop, stopAlarmKnop;
-let bewaarFavorietKnop, herstelStandaardKnop, herstelFavorietKnop, downloadNotepadKnop, toggleContextMenuKnop, toggleNotepadAddPositionKnop;
-let fontTijdInput, grootteTijdInput, weergaveGrootteTijd, kleurTijdInput, paddingOnderTijdInput, weergavePaddingOnderTijd, paddingBovenTijdInput, weergavePaddingBovenTijd;
-let fontDatumInput, grootteDatumInput, weergaveGrootteDatum, kleurDatumInput, paddingOnderDatumInput, weergavePaddingOnderDatum;
-let fontBatterijInput, kleurBatterijInput, grootteBatterijInput, weergaveGrootteBatterij, breedteBatterijInput, weergaveBreedteBatterij, paddingOnderBatterijInput, weergavePaddingOnderBatterij;
-let achtergrondKleurInput, achtergrondElementenKleurInput, klokContainer, notepadContainer, notepadArea, toggleNotepadKnop, iconColorPicker, kleurNotepadInput;
-let notepadTextAlignSelect, fontNotepadInput, grootteNotepadInput, weergaveGrootteNotepad, quickAlignBtn;
-let toggleDatumKnop, startScreensaverKnop, statusMessageElement, klokPositieSelect;
+let tijdElement, tijdDigitaalElement, tijdAnaloogElement, klokMarkeringenGroup, wijzerUur, wijzerMinuut, wijzerSeconde;
+let datumElement, toonInstellingenKnop, batterijStatusElement, stopAlarmKnop;
+let klokContainer, notepadContainer, notepadArea, toggleNotepadKnop;
+let quickAlignBtn, startScreensaverKnop, statusMessageElement;
 let snelIcoontjes;
-let tabsList, addNoteBtn, storageText, storageBarFill, helpBtn, helpModal, closeModalBtn;
+let tabsList, addNoteBtn, helpBtn, helpModal, closeModalBtn;
 
 // Globale status- en timer-variabelen
-let toonSeconden, toonBatterij, showDayOfWeek, showYear, currentLocale, isContextMenuEnabled, addAtTop;
+let toonSeconden, toonBatterij, showDayOfWeek, showYear, currentLocale, klokWeergave;
 let isScreensaverActive = false;
 let screensaverAnimationTimeout = null;
 let statusMessageTimeoutId = null;
 let windowResizeTimer = null;
-let currentAlarmAudio = null;
 let clockInterval = null;
 let notes = [];
 let activeNoteId = null;
-
-// Standaardinstellingen
-const standaardInstellingen = {
-    toonSeconden: false,
-    toonBatterij: true,
-    showDayOfWeek: true,
-    showYear: false,
-    kleurNotepad: '#FFFFFF',
-    fontTijd: 'Verdana, sans-serif',
-    grootteTijd: 3.2,
-    paddingOnderTijd: 0,
-    paddingBovenTijd: -3,
-    kleurTijd: '#39FF14',
-    fontDatum: 'Arial, sans-serif',
-    grootteDatum: 1.2,
-    paddingOnderDatum: 0,
-    kleurDatum: '#B0B0B0',
-    fontBatterij: 'Arial, sans-serif',
-    grootteBatterij: 1.8,
-    breedteBatterij: 1.6,
-    paddingOnderBatterij: 0,
-    kleurBatterij: '#B0B0B0',
-    achtergrondElementenKleur: '#282828',
-    achtergrondKleur: '#000000',
-    klokPositie: 'top-left',
-    isDatumVisible: true,
-    notes: [
-        { id: 'default', title: 'Note 1', content: '' }
-    ],
-    activeNoteId: 'default',
-    isNotepadVisible: false,
-    isContextMenuEnabled: true,
-    addAtTop: true,
-    notepadTextAlign: 'center',
-    fontNotepad: 'Arial, sans-serif',
-    grootteNotepad: 1.5,
-    alarm1Settings: {
-        enabled: false,
-        time: '08:00',
-        sound: 'digital',
-        duration: 10
-    },
-    alarm2Settings: {
-        enabled: false,
-        time: '18:00',
-        sound: 'bell',
-        duration: 5
-    }
-};
+let kleurenschemas = null;
 
 function initializeDOMReferences() {
     tijdElement = document.getElementById('tijd');
+    tijdDigitaalElement = document.getElementById('tijd-digitaal');
+    tijdAnaloogElement = document.getElementById('tijd-analoog');
+    klokMarkeringenGroup = document.getElementById('klok-markeringen');
+    wijzerUur = document.getElementById('wijzer-uur');
+    wijzerMinuut = document.getElementById('wijzer-minuut');
+    wijzerSeconde = document.getElementById('wijzer-seconde');
     snelIcoontjes = document.getElementById('snel-icoontjes');
     datumElement = document.getElementById('datum');
     batterijStatusElement = document.getElementById('batterij-status');
     klokContainer = document.getElementById('klok-container');
-    instellingenPaneel = document.querySelector('.instellingen-paneel');
     statusMessageElement = document.getElementById('status-message');
 
     // Knoppen
-    toggleSecondenKnop = document.getElementById('toggle-seconden');
-    toggleDatumKnop = document.getElementById('toggle-datum');
-    toggleDagNaamKnop = document.getElementById('toggle-dag-naam');
-    toggleJaarKnop = document.getElementById('toggle-jaar');
     toggleNotepadKnop = document.getElementById('toggle-notepad');
-    toggleBatterijKnop = document.getElementById('toggle-batterij');
     toonInstellingenKnop = document.getElementById('toon-instellingen');
     startScreensaverKnop = document.getElementById('start-screensaver');
     stopAlarmKnop = document.getElementById('stop-alarm');
-    bewaarFavorietKnop = document.getElementById('bewaar-favoriet');
-    herstelStandaardKnop = document.getElementById('herstel-standaard');
-    herstelFavorietKnop = document.getElementById('herstel-favoriet');
-    downloadNotepadKnop = document.getElementById('download-notepad');
-    toggleContextMenuKnop = document.getElementById('toggle-context-menu');
-    toggleNotepadAddPositionKnop = document.getElementById('toggle-notepad-add-position');
 
-    // Instellingen
-    fontTijdInput = document.getElementById('font-tijd');
-    grootteTijdInput = document.getElementById('grootte-tijd');
-    weergaveGrootteTijd = document.getElementById('weergave-grootte-tijd');
-    paddingOnderTijdInput = document.getElementById('padding-onder-tijd');
-    weergavePaddingOnderTijd = document.getElementById('weergave-padding-onder-tijd');
-    paddingBovenTijdInput = document.getElementById('padding-boven-tijd');
-    weergavePaddingBovenTijd = document.getElementById('weergave-padding-boven-tijd');
-    kleurTijdInput = document.getElementById('kleur-tijd');
-    fontDatumInput = document.getElementById('font-datum');
-    grootteDatumInput = document.getElementById('grootte-datum');
-    weergaveGrootteDatum = document.getElementById('weergave-grootte-datum');
-    paddingOnderDatumInput = document.getElementById('padding-onder-datum');
-    weergavePaddingOnderDatum = document.getElementById('weergave-padding-onder-datum');
-    kleurDatumInput = document.getElementById('kleur-datum');
-    fontBatterijInput = document.getElementById('font-batterij');
-    kleurBatterijInput = document.getElementById('kleur-batterij');
-    grootteBatterijInput = document.getElementById('grootte-batterij');
-    weergaveGrootteBatterij = document.getElementById('weergave-grootte-batterij');
-    breedteBatterijInput = document.getElementById('breedte-batterij');
-    weergaveBreedteBatterij = document.getElementById('weergave-breedte-batterij');
-    paddingOnderBatterijInput = document.getElementById('padding-onder-batterij');
-    weergavePaddingOnderBatterij = document.getElementById('weergave-padding-onder-batterij');
-    achtergrondKleurInput = document.getElementById('achtergrond-kleur');
-    achtergrondElementenKleurInput = document.getElementById('achtergrond-elementen-kleur');
-    klokPositieSelect = document.getElementById('klok-positie-select');
+    // Kladblok
     notepadContainer = document.getElementById('notepad-container');
     notepadArea = document.getElementById('notepad-area');
-    notepadTextAlignSelect = document.getElementById('notepad-text-align');
-    fontNotepadInput = document.getElementById('font-notepad');
-    grootteNotepadInput = document.getElementById('grootte-notepad');
-    weergaveGrootteNotepad = document.getElementById('weergave-grootte-notepad');
-    iconColorPicker = document.getElementById('icon-color-picker');
-    kleurNotepadInput = document.getElementById('kleur-notepad');
     tabsList = document.getElementById('tabs-list');
     addNoteBtn = document.getElementById('add-note-btn');
-    storageText = document.getElementById('storage-text');
-    storageBarFill = document.getElementById('storage-bar-fill');
     quickAlignBtn = document.getElementById('quick-align-btn');
     helpBtn = document.getElementById('help-btn');
     helpModal = document.getElementById('help-modal');
     closeModalBtn = document.querySelector('.close-modal');
-
-    // Alarmen
-    for (let i = 1; i <= 2; i++) {
-        flatpickr(`#alarm-tijd-${i}`, {
-            enableTime: true,
-            noCalendar: true,
-            dateFormat: "H:i",
-            time_24hr: true,
-            onChange: (selectedDates, dateStr) => {
-                saveAlarmSetting(i, 'time', dateStr);
-            }
-        });
-
-        document.getElementById(`alarm-toggle-${i}`).addEventListener('change', (e) => saveAlarmSetting(i, 'enabled', e.target.checked));
-        document.getElementById(`alarm-geluid-${i}`).addEventListener('change', (e) => saveAlarmSetting(i, 'sound', e.target.value));
-        document.getElementById(`alarm-duur-${i}`).addEventListener('change', (e) => saveAlarmSetting(i, 'duration', parseInt(e.target.value)));
-    }
-}
-
-function updateToggleButtonTexts() {
-    if (toggleContextMenuKnop) {
-        toggleContextMenuKnop.textContent = isContextMenuEnabled ?
-            chrome.i18n.getMessage('contextMenuOnText') :
-            chrome.i18n.getMessage('contextMenuOffText');
-    }
-    if (toggleNotepadAddPositionKnop) {
-        toggleNotepadAddPositionKnop.textContent = addAtTop ?
-            chrome.i18n.getMessage('notepadPositionTopText') :
-            chrome.i18n.getMessage('notepadPositionBottomText');
-    }
 }
 
 function applyTranslations() {
     currentLocale = chrome.i18n.getMessage('dateLocale');
     document.documentElement.lang = chrome.i18n.getUILanguage().split('-')[0];
     document.getElementById('htmlPageTitle').textContent = chrome.i18n.getMessage('htmlPageTitle');
-    toggleSecondenKnop.textContent = chrome.i18n.getMessage('toggleSecondsText');
-    if (toggleBatterijKnop) toggleBatterijKnop.textContent = chrome.i18n.getMessage('toggleBatteryText');
-    toggleDatumKnop.textContent = chrome.i18n.getMessage('toggleDateText');
-    toggleDagNaamKnop.textContent = chrome.i18n.getMessage('toggleDayOfWeekText');
-    if (toggleJaarKnop) toggleJaarKnop.textContent = chrome.i18n.getMessage('toggleYearText');
-    // De drie knoppen zijn icoontjes geworden (SVG in de HTML): de
-    // vertaling gaat daarom naar de tooltip in plaats van de tekst.
     if (toggleNotepadKnop) toggleNotepadKnop.title = chrome.i18n.getMessage('toggleNotepadText');
-    updateToggleButtonTexts();
-    // De veldlabels van de contextmenusectie zijn verwijderd: de sectiekop
-    // ("Context menu optie") benoemt de groep, de knoppen tonen de status.
-    if (document.getElementById('lblContextMenuGroup')) document.getElementById('lblContextMenuGroup').textContent = chrome.i18n.getMessage('lblContextMenuGroup');
     if (toonInstellingenKnop) toonInstellingenKnop.title = chrome.i18n.getMessage('toggleSettingsText');
     if (startScreensaverKnop) startScreensaverKnop.title = chrome.i18n.getMessage('startScreensaverText');
     stopAlarmKnop.textContent = chrome.i18n.getMessage('stopAlarmText');
-    document.getElementById('settingsTitleText').textContent = chrome.i18n.getMessage('settingsTitleText');
-    document.getElementById('timeLabel').textContent = chrome.i18n.getMessage('timeLabel');
-    document.getElementById('lblFontTijd').textContent = chrome.i18n.getMessage('timeFontLabel');
-    document.getElementById('lblGrootteTijdText').textContent = chrome.i18n.getMessage('timeSizeLabelText');
-    document.getElementById('lblPaddingOnderTijdText').textContent = chrome.i18n.getMessage('timePaddingLabel');
-    if (document.getElementById('lblPaddingBovenTijdText')) {
-        document.getElementById('lblPaddingBovenTijdText').textContent = chrome.i18n.getMessage('timePaddingAboveLabel');
-    }
-    document.getElementById('lblKleurTijd').textContent = chrome.i18n.getMessage('timeColorLabel');
-    document.getElementById('dateLabel').textContent = chrome.i18n.getMessage('dateLabel');
-    document.getElementById('lblFontDatum').textContent = chrome.i18n.getMessage('dateFontLabel');
-    document.getElementById('lblGrootteDatumText').textContent = chrome.i18n.getMessage('dateSizeLabelText');
-    document.getElementById('lblPaddingOnderDatumText').textContent = chrome.i18n.getMessage('datePaddingLabel');
-    document.getElementById('lblKleurDatum').textContent = chrome.i18n.getMessage('dateColorLabel');
-    document.getElementById('batteryLabel').textContent = chrome.i18n.getMessage('batteryLabel');
-    document.getElementById('lblFontBatterij').textContent = chrome.i18n.getMessage('batteryFontLabel');
-    document.getElementById('lblKleurBatterij').textContent = chrome.i18n.getMessage('batteryColorLabel');
-    document.getElementById('lblGrootteBatterijText').textContent = chrome.i18n.getMessage('batterySizeLabelText');
-    document.getElementById('lblBreedteBatterijText').textContent = chrome.i18n.getMessage('batteryWidthLabelText');
-    document.getElementById('lblPaddingOnderBatterijText').textContent = chrome.i18n.getMessage('batteryPaddingLabel');
-    document.getElementById('notepadLabel').textContent = chrome.i18n.getMessage('notepadLabel');
-    document.getElementById('lblAchtergrondElementen').textContent = chrome.i18n.getMessage('backgroundElementsColorLabel');
-    document.getElementById('lblAchtergrondKleur').textContent = chrome.i18n.getMessage('backgroundColorLabel');
-    document.getElementById('lblNotepadTextAlign').textContent = chrome.i18n.getMessage('notepadTextAlignLabel');
-    document.getElementById('lblKleurNotepad').textContent = chrome.i18n.getMessage('notepadColorLabel');
-    document.getElementById('lblFontNotepad').textContent = chrome.i18n.getMessage('notepadFontLabel');
-    document.getElementById('lblGrootteNotepadText').textContent = chrome.i18n.getMessage('notepadSizeLabelText');
-    document.getElementById('optTextAlignLeft').textContent = chrome.i18n.getMessage('textAlignLeft');
-    document.getElementById('optTextAlignCenter').textContent = chrome.i18n.getMessage('textAlignCenter');
-    document.getElementById('optTextAlignRight').textContent = chrome.i18n.getMessage('textAlignRight');
-    
-    if (document.getElementById('lblKlokPositie')) document.getElementById('lblKlokPositie').textContent = chrome.i18n.getMessage('clockPositionLabel');
-    if (document.getElementById('optPosTopLeft')) document.getElementById('optPosTopLeft').textContent = chrome.i18n.getMessage('posTopLeft');
-    if (document.getElementById('optPosTopCenter')) document.getElementById('optPosTopCenter').textContent = chrome.i18n.getMessage('posTopCenter');
-    if (document.getElementById('optPosTopRight')) document.getElementById('optPosTopRight').textContent = chrome.i18n.getMessage('posTopRight');
-    if (document.getElementById('optPosCenterCenter')) document.getElementById('optPosCenterCenter').textContent = chrome.i18n.getMessage('posCenterCenter');
-    if (document.getElementById('optPosBottomLeft')) document.getElementById('optPosBottomLeft').textContent = chrome.i18n.getMessage('posBottomLeft');
-    if (document.getElementById('optPosBottomCenter')) document.getElementById('optPosBottomCenter').textContent = chrome.i18n.getMessage('posBottomCenter');
-    if (document.getElementById('optPosBottomRight')) document.getElementById('optPosBottomRight').textContent = chrome.i18n.getMessage('posBottomRight');
-    document.getElementById('lblIconColor').textContent = chrome.i18n.getMessage('iconColorLabel');
-    bewaarFavorietKnop.textContent = chrome.i18n.getMessage('saveFavoritesText');
-    herstelStandaardKnop.textContent = chrome.i18n.getMessage('defaultSettingsText');
-    herstelFavorietKnop.textContent = chrome.i18n.getMessage('restoreFavoritesText');
-    if (downloadNotepadKnop) downloadNotepadKnop.textContent = chrome.i18n.getMessage('downloadNotepadText');
     if (notepadArea) notepadArea.placeholder = chrome.i18n.getMessage('notepadPlaceholder');
 
     // Help Button & Modal i18n
@@ -282,29 +105,76 @@ function setKlokLayout(positie) {
     }
 }
 
-
-
-async function updateFlatpickrTheme() {
-    // Check system preference for dark mode
-    const isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-    const lightThemeLink = document.getElementById('flatpickr-light-theme');
-    const darkThemeLink = document.getElementById('flatpickr-dark-theme');
-
-    if (lightThemeLink && darkThemeLink) {
-        if (isDarkMode) {
-            lightThemeLink.disabled = true;
-            darkThemeLink.disabled = false;
-        } else {
-            lightThemeLink.disabled = false;
-            darkThemeLink.disabled = true;
-        }
+function buildAnalogClockTicks() {
+    if (!klokMarkeringenGroup || klokMarkeringenGroup.childElementCount > 0) return;
+    const svgNs = 'http://www.w3.org/2000/svg';
+    for (let i = 0; i < 60; i++) {
+        const isHour = i % 5 === 0;
+        const isQuarter = i % 15 === 0;
+        const outerR = 43;
+        const innerR = isQuarter ? 35 : isHour ? 37 : 40.5;
+        const line = document.createElementNS(svgNs, 'line');
+        line.setAttribute('x1', '50');
+        line.setAttribute('y1', String(50 - outerR));
+        line.setAttribute('x2', '50');
+        line.setAttribute('y2', String(50 - innerR));
+        line.setAttribute('transform', `rotate(${i * 6} 50 50)`);
+        line.setAttribute(
+            'class',
+            isHour
+                ? (isQuarter ? 'klok-markering-uur klok-markering-kwartier' : 'klok-markering-uur')
+                : 'klok-markering-minuut'
+        );
+        klokMarkeringenGroup.appendChild(line);
     }
 }
 
+function applyKlokWeergave(mode) {
+    const weergave = mode === 'analog' ? 'analog' : 'digital';
+    klokWeergave = weergave;
+    if (tijdDigitaalElement) {
+        tijdDigitaalElement.classList.toggle('hidden', weergave === 'analog');
+    }
+    if (tijdAnaloogElement) {
+        tijdAnaloogElement.classList.toggle('hidden', weergave !== 'analog');
+    }
+}
+
+function applyKleurenschema(schema) {
+    const kleuren = { ...standaardKleurenschemas.digital, ...(schema || {}) };
+    const positie = kleuren.klokPositie || standaardInstellingen.klokPositie;
+    setKlokLayout(positie);
+    document.body.style.backgroundColor = kleuren.achtergrondKleur;
+    if (tijdElement) tijdElement.style.color = kleuren.kleurTijd;
+    if (datumElement) datumElement.style.color = kleuren.kleurDatum;
+    if (batterijStatusElement) batterijStatusElement.style.color = kleuren.kleurBatterij;
+    if (notepadArea) {
+        notepadArea.style.backgroundColor = kleuren.achtergrondElementenKleur;
+        notepadArea.style.color = kleuren.kleurNotepad;
+    }
+}
+
+async function setKlokWeergave(mode) {
+    applyKlokWeergave(mode);
+    if (!kleurenschemas) {
+        kleurenschemas = normalizeKleurenschemas(null);
+    }
+    const actiefSchema = kleurenschemas[klokWeergave] || standaardKleurenschemas[klokWeergave];
+    applyKleurenschema(actiefSchema);
+    await updateKlok();
+    await chrome.storage.local.set({
+        klokWeergave,
+        ...actiefSchema,
+        kleurenschemas
+    });
+    chrome.runtime.sendMessage({ action: 'redraw-icon' });
+}
+
 function applyAllSettings(settings) {
-    document.body.style.backgroundColor = settings.achtergrondKleur;
-    updateFlatpickrTheme(); // Update Flatpickr theme based on the applied background color
+    applyKlokWeergave(settings.klokWeergave);
+    kleurenschemas = normalizeKleurenschemas(settings.kleurenschemas, extractKleurenFromSettings(settings), klokWeergave);
+    const actiefSchema = kleurenschemas[klokWeergave] || standaardKleurenschemas[klokWeergave];
+
     toonSeconden = settings.toonSeconden;
     toonBatterij = settings.toonBatterij;
     showDayOfWeek = settings.showDayOfWeek;
@@ -312,7 +182,6 @@ function applyAllSettings(settings) {
 
     if (tijdElement) {
         tijdElement.style.fontFamily = settings.fontTijd;
-        tijdElement.style.color = settings.kleurTijd;
         tijdElement.style.fontSize = settings.grootteTijd + 'em';
         // Space below the digits is a margin (not padding) so that negative
         // values are possible: this allows closing the gap to the date.
@@ -327,64 +196,34 @@ function applyAllSettings(settings) {
     }
     if (datumElement) {
         datumElement.style.fontFamily = settings.fontDatum;
-        datumElement.style.color = settings.kleurDatum;
         datumElement.style.fontSize = settings.grootteDatum + 'em';
         datumElement.style.paddingBottom = settings.paddingOnderDatum + 'px';
     }
     if (batterijStatusElement) {
         batterijStatusElement.style.fontFamily = settings.fontBatterij;
-        batterijStatusElement.style.color = settings.kleurBatterij;
         batterijStatusElement.style.fontSize = settings.grootteBatterij + 'em';
         batterijStatusElement.style.paddingBottom = settings.paddingOnderBatterij + 'px';
         batterijStatusElement.style.transform = `scaleX(${settings.breedteBatterij})`;
     }
-    setKlokLayout(settings.klokPositie);
 
-    if (fontTijdInput) fontTijdInput.value = settings.fontTijd;
-    if (grootteTijdInput) grootteTijdInput.value = settings.grootteTijd;
-    if (weergaveGrootteTijd) weergaveGrootteTijd.textContent = settings.grootteTijd + 'em';
-    if (paddingOnderTijdInput) paddingOnderTijdInput.value = settings.paddingOnderTijd;
-    if (weergavePaddingOnderTijd) weergavePaddingOnderTijd.textContent = settings.paddingOnderTijd + 'px';
-    if (paddingBovenTijdInput) paddingBovenTijdInput.value = settings.paddingBovenTijd;
-    if (weergavePaddingBovenTijd) weergavePaddingBovenTijd.textContent = settings.paddingBovenTijd + 'px';
-    if (kleurTijdInput) kleurTijdInput.value = settings.kleurTijd;
-    if (fontDatumInput) fontDatumInput.value = settings.fontDatum;
-    if (grootteDatumInput) grootteDatumInput.value = settings.grootteDatum;
-    if (weergaveGrootteDatum) weergaveGrootteDatum.textContent = settings.grootteDatum + 'em';
-    if (paddingOnderDatumInput) paddingOnderDatumInput.value = settings.paddingOnderDatum;
-    if (weergavePaddingOnderDatum) weergavePaddingOnderDatum.textContent = settings.paddingOnderDatum + 'px';
-    if (kleurDatumInput) kleurDatumInput.value = settings.kleurDatum;
-    if (fontBatterijInput) fontBatterijInput.value = settings.fontBatterij;
-    if (kleurBatterijInput) kleurBatterijInput.value = settings.kleurBatterij;
-    if (grootteBatterijInput) grootteBatterijInput.value = settings.grootteBatterij;
-    if (weergaveGrootteBatterij) weergaveGrootteBatterij.textContent = settings.grootteBatterij + 'em';
-    if (breedteBatterijInput) breedteBatterijInput.value = settings.breedteBatterij;
-    if (weergaveBreedteBatterij) weergaveBreedteBatterij.textContent = settings.breedteBatterij;
-    if (paddingOnderBatterijInput) paddingOnderBatterijInput.value = settings.paddingOnderBatterij;
-    if (weergavePaddingOnderBatterij) weergavePaddingOnderBatterij.textContent = settings.paddingOnderBatterij + 'px';
-    if (achtergrondKleurInput) achtergrondKleurInput.value = settings.achtergrondKleur;
-    if (achtergrondElementenKleurInput) achtergrondElementenKleurInput.value = settings.achtergrondElementenKleur;
+    applyKleurenschema(actiefSchema);
+}
+
+function applyNotepadVisualSettings(settings) {
     if (notepadArea) {
-        notepadArea.style.backgroundColor = settings.achtergrondElementenKleur;
-        notepadArea.style.color = settings.kleurNotepad;
+        notepadArea.style.textAlign = settings.notepadTextAlign;
+        notepadArea.style.fontFamily = settings.fontNotepad;
+        notepadArea.style.fontSize = settings.grootteNotepad + 'em';
+        updateQuickAlignButtonIcon(settings.notepadTextAlign);
     }
-    if (klokPositieSelect) klokPositieSelect.value = settings.klokPositie;
-    if (kleurNotepadInput) kleurNotepadInput.value = settings.kleurNotepad;
 }
 
 function applyNotepadSettings(settings) {
     if (notepadArea) {
         const activeNote = (settings.notes || notes).find(n => n.id === (settings.activeNoteId || activeNoteId));
         notepadArea.value = activeNote ? activeNote.content : '';
-        notepadArea.style.textAlign = settings.notepadTextAlign;
-        notepadArea.style.fontFamily = settings.fontNotepad;
-        notepadArea.style.fontSize = settings.grootteNotepad + 'em';
-        updateQuickAlignButtonIcon(settings.notepadTextAlign);
     }
-    if (notepadTextAlignSelect) notepadTextAlignSelect.value = settings.notepadTextAlign;
-    if (fontNotepadInput) fontNotepadInput.value = settings.fontNotepad;
-    if (grootteNotepadInput) grootteNotepadInput.value = settings.grootteNotepad;
-    if (weergaveGrootteNotepad) weergaveGrootteNotepad.textContent = settings.grootteNotepad + 'em';
+    applyNotepadVisualSettings(settings);
     renderTabs();
 }
 
@@ -406,89 +245,19 @@ function applyDatumVisibility(isVisible) {
 
 async function laadInstellingen() {
     const opgeslagenInstellingen = await chrome.storage.local.get(standaardInstellingen);
+    const hadCompleteKleurenschemas = Boolean(
+        opgeslagenInstellingen.kleurenschemas?.digital?.klokPositie &&
+        opgeslagenInstellingen.kleurenschemas?.analog?.klokPositie
+    );
     applyAllSettings(opgeslagenInstellingen);
-    if (iconColorPicker) {
-        chrome.storage.local.get('iconColor', (result) => {
-            if (result.iconColor) {
-                iconColorPicker.value = result.iconColor;
-            }
-        });
+    if (!hadCompleteKleurenschemas) {
+        await chrome.storage.local.set({ kleurenschemas });
     }
     applyDatumVisibility(opgeslagenInstellingen.isDatumVisible);
     applyBatteryVisibility(opgeslagenInstellingen.toonBatterij);
     await migrateNotepadData(opgeslagenInstellingen);
     applyNotepadSettings(opgeslagenInstellingen);
-    updateStorageUsage();
-    isContextMenuEnabled = opgeslagenInstellingen.isContextMenuEnabled;
-    addAtTop = opgeslagenInstellingen.addAtTop;
-    updateToggleButtonTexts();
-    for (let i = 1; i <= 2; i++) {
-        const settings = opgeslagenInstellingen[`alarm${i}Settings`];
-        const timeInput = document.getElementById(`alarm-tijd-${i}`);
-        if (timeInput && timeInput._flatpickr) {
-            timeInput._flatpickr.setDate(settings.time);
-        }
-        document.getElementById(`alarm-toggle-${i}`).checked = settings.enabled;
-        document.getElementById(`alarm-geluid-${i}`).value = settings.sound;
-        document.getElementById(`alarm-duur-${i}`).value = settings.duration;
-    }
-
     await updateActualNotepadVisibility();
-}
-
-async function saveAlarmSetting(alarmNum, key, value) {
-    const alarmSettingsKey = `alarm${alarmNum}Settings`;
-
-    // Get existing settings from storage.
-    const data = await chrome.storage.local.get(alarmSettingsKey);
-    const existingSettings = data[alarmSettingsKey] || {};
-
-    // Merge with defaults to ensure all keys are present.
-    const completeSettings = { ...standaardInstellingen[alarmSettingsKey], ...existingSettings };
-
-    // Apply the new value.
-    const newSettings = { ...completeSettings, [key]: value };
-    await chrome.storage.local.set({ [alarmSettingsKey]: newSettings });
-
-    const alarmName = `alarm-${alarmNum}`;
-    if (newSettings.enabled) {
-        const [hours, minutes] = newSettings.time.split(':');
-        const now = new Date();
-        const alarmTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, 0, 0);
-        if (alarmTime <= now) {
-            alarmTime.setDate(alarmTime.getDate() + 1);
-        }
-        chrome.runtime.sendMessage({ action: 'set-alarm', alarmName: alarmName, when: alarmTime.getTime() });
-    } else {
-        chrome.runtime.sendMessage({ action: 'clear-alarm', alarmName: alarmName });
-    }
-}
-
-async function applyAndSaveSetting(key, value, element, styleProperty) {
-    if (styleProperty) {
-        let finalValue = value;
-        if (key.startsWith('grootte')) {
-            finalValue += 'em';
-            const displayElementId = `weergave-${key.replace('grootte', 'grootte-').toLowerCase()}`;
-            const displayElement = document.getElementById(displayElementId);
-            if (displayElement) {
-                displayElement.textContent = finalValue;
-            }
-        } else if (key.startsWith('padding')) {
-            finalValue += 'px';
-            if (key === 'paddingOnderTijd') weergavePaddingOnderTijd.textContent = finalValue;
-            else if (key === 'paddingBovenTijd') weergavePaddingBovenTijd.textContent = finalValue;
-            else if (key === 'paddingOnderDatum') weergavePaddingOnderDatum.textContent = finalValue;
-            else if (key === 'paddingOnderBatterij') weergavePaddingOnderBatterij.textContent = finalValue;
-        } else if (key === 'breedteBatterij') {
-            finalValue = `scaleX(${value})`;
-            if (weergaveBreedteBatterij) weergaveBreedteBatterij.textContent = value;
-        }
-        if (element) element.style[styleProperty] = finalValue;
-    } else if (key === 'klokPositie') {
-        setKlokLayout(value);
-    }
-    await chrome.storage.local.set({ [key]: value });
 }
 
 async function migrateNotepadData(opgeslagenInstellingen) {
@@ -570,7 +339,6 @@ async function switchNote(id) {
 
     renderTabs();
     await chrome.storage.local.set({ notes, activeNoteId });
-    updateStorageUsage();
 }
 
 async function addNote() {
@@ -594,7 +362,6 @@ async function addNote() {
     
     renderTabs();
     await chrome.storage.local.set({ notes, activeNoteId });
-    updateStorageUsage();
 }
 
 async function deleteNote(id) {
@@ -613,7 +380,6 @@ async function deleteNote(id) {
 
     renderTabs();
     await chrome.storage.local.set({ notes, activeNoteId });
-    updateStorageUsage();
 }
 
 function renameNote(id) {
@@ -626,29 +392,6 @@ function renameNote(id) {
         renderTabs();
         chrome.storage.local.set({ notes });
     }
-}
-
-async function updateStorageUsage() {
-    if (!storageText || !storageBarFill) return;
-
-    chrome.storage.local.getBytesInUse(null, (bytes) => {
-        const quota = 5 * 1024 * 1024; // 5MB
-        const percentage = (bytes / quota) * 100;
-        const mbUsed = (bytes / (1024 * 1024)).toFixed(2);
-        
-        storageText.textContent = `${chrome.i18n.getMessage('storageUsedLabel') || 'Storage used'}: ${mbUsed}MB / 5.00MB`;
-        storageBarFill.style.width = `${Math.min(percentage, 100)}%`;
-        
-        storageBarFill.classList.remove('warning', 'critical');
-        if (percentage > 90) {
-            storageBarFill.classList.add('critical');
-            if (percentage >= 100) {
-                showStatusMessage(chrome.i18n.getMessage('errorStorageFull') || 'Storage is full!');
-            }
-        } else if (percentage > 70) {
-            storageBarFill.classList.add('warning');
-        }
-    });
 }
 
 
@@ -666,7 +409,27 @@ async function updateKlok() {
     if (toonSeconden) {
         tijdString += `:${nu.getSeconds().toString().padStart(2, '0')}`;
     }
-    tijdElement.textContent = tijdString;
+    if (tijdDigitaalElement) {
+        tijdDigitaalElement.textContent = tijdString;
+    }
+    if (tijdAnaloogElement) {
+        const hours = nu.getHours() % 12;
+        const minutes = nu.getMinutes();
+        const seconds = nu.getSeconds();
+        const secondAngle = seconds * 6;
+        const minuteAngle = (minutes + seconds / 60) * 6;
+        const hourAngle = (hours + minutes / 60 + seconds / 3600) * 30;
+
+        if (wijzerUur) wijzerUur.setAttribute('transform', `rotate(${hourAngle} 50 50)`);
+        if (wijzerMinuut) wijzerMinuut.setAttribute('transform', `rotate(${minuteAngle} 50 50)`);
+        if (wijzerSeconde) {
+            wijzerSeconde.classList.toggle('hidden', !toonSeconden);
+            if (toonSeconden) {
+                wijzerSeconde.setAttribute('transform', `rotate(${secondAngle} 50 50)`);
+            }
+        }
+        tijdAnaloogElement.setAttribute('aria-label', tijdString);
+    }
     const optiesDatum = { month: 'long', day: 'numeric' };
     if (showDayOfWeek) {
         optiesDatum.weekday = 'long';
@@ -701,10 +464,6 @@ async function toggleDayOfWeek() {
     await updateKlok();
 }
 
-function toggleInstellingenPaneel() {
-    if (instellingenPaneel) instellingenPaneel.classList.toggle('hidden');
-}
-
 async function saveNotepadContent() {
     if (notepadArea) {
         const currentNote = notes.find(n => n.id === activeNoteId);
@@ -712,7 +471,6 @@ async function saveNotepadContent() {
             currentNote.content = notepadArea.value;
             try {
                 await chrome.storage.local.set({ notes });
-                updateStorageUsage();
             } catch (e) {
                 console.error("Storage error:", e);
                 showStatusMessage(chrome.i18n.getMessage('errorStorageFull') || 'Storage limit reached!');
@@ -729,81 +487,6 @@ function showStatusMessage(message) {
     statusMessageTimeoutId = setTimeout(() => {
         statusMessageElement.classList.remove('visible');
     }, 2500);
-}
-
-async function bewaarFavorieteInstellingen() {
-    const { isDatumVisible, showYear } = await chrome.storage.local.get({ isDatumVisible: standaardInstellingen.isDatumVisible, showYear: standaardInstellingen.showYear });
-    const huidigeInstellingen = {
-        toonSeconden: toonSeconden,
-        isDatumVisible: isDatumVisible,
-        showYear: showYear,
-        fontTijd: fontTijdInput.value,
-        grootteTijd: parseFloat(grootteTijdInput.value),
-        paddingOnderTijd: parseInt(paddingOnderTijdInput.value),
-        paddingBovenTijd: parseInt(paddingBovenTijdInput.value),
-        kleurTijd: kleurTijdInput.value,
-        fontDatum: fontDatumInput.value,
-        grootteDatum: parseFloat(grootteDatumInput.value),
-        paddingOnderDatum: parseInt(paddingOnderDatumInput.value),
-        kleurDatum: kleurDatumInput.value,
-        fontBatterij: fontBatterijInput.value,
-        kleurBatterij: kleurBatterijInput.value,
-        grootteBatterij: parseFloat(grootteBatterijInput.value),
-        breedteBatterij: parseFloat(breedteBatterijInput.value),
-        paddingOnderBatterij: parseInt(paddingOnderBatterijInput.value),
-        achtergrondElementenKleur: achtergrondElementenKleurInput.value,
-        achtergrondKleur: achtergrondKleurInput.value,
-        klokPositie: klokPositieSelect.value,
-        notepadTextAlign: notepadTextAlignSelect.value,
-        fontNotepad: fontNotepadInput.value,
-        grootteNotepad: parseFloat(grootteNotepadInput.value),
-        kleurNotepad: kleurNotepadInput.value,
-        alarm1Settings: {
-            enabled: document.getElementById('alarm-toggle-1').checked,
-            time: document.getElementById('alarm-tijd-1').value,
-            sound: document.getElementById('alarm-geluid-1').value,
-            duration: parseInt(document.getElementById('alarm-duur-1').value)
-        },
-        alarm2Settings: {
-            enabled: document.getElementById('alarm-toggle-2').checked,
-            time: document.getElementById('alarm-tijd-2').value,
-            sound: document.getElementById('alarm-geluid-2').value,
-            duration: parseInt(document.getElementById('alarm-duur-2').value)
-        }
-    };
-    await chrome.storage.local.set({ favorieteInstellingen: huidigeInstellingen });
-    showStatusMessage(chrome.i18n.getMessage('alertFavoriteSaved'));
-}
-
-async function herstelStandaardInstellingen() {
-    applyAllSettings(standaardInstellingen);
-    applyDatumVisibility(standaardInstellingen.isDatumVisible);
-    
-    // Resetting notes to default while keeping current ones in memory if user cancels? 
-    // Usually "Default" means reset everything. But we should be careful with notes.
-    if (confirm(chrome.i18n.getMessage('confirmResetAll') || 'Reset all settings and notes to default?')) {
-        notes = [...standaardInstellingen.notes];
-        activeNoteId = standaardInstellingen.activeNoteId;
-        applyNotepadSettings(standaardInstellingen);
-        await chrome.storage.local.set({ ...standaardInstellingen });
-    }
-    await laadInstellingen();
-    await updateActualNotepadVisibility();
-}
-
-async function herstelFavorieteInstellingen() {
-    const { favorieteInstellingen } = await chrome.storage.local.get('favorieteInstellingen');
-    if (favorieteInstellingen) {
-        // We restore visual settings, but keep existing notes
-        const settingsToApply = { ...standaardInstellingen, ...favorieteInstellingen, notes, activeNoteId };
-        const settingsToSave = { ...settingsToApply };
-        await chrome.storage.local.set(settingsToSave);
-        await laadInstellingen();
-        await updateActualNotepadVisibility();
-        showStatusMessage(chrome.i18n.getMessage('alertFavoriteRestored'));
-    } else {
-        showStatusMessage(chrome.i18n.getMessage('alertNoFavoriteFound'));
-    }
 }
 
 function updateScreensaverPosition() {
@@ -916,48 +599,10 @@ async function updateBatteryStatus() {
 }
 
 function setupEventListeners() {
-    toggleSecondenKnop.addEventListener('click', async () => {
-        toonSeconden = !toonSeconden;
-        updateKlok();
-        await chrome.storage.local.set({ toonSeconden: toonSeconden });
+    toonInstellingenKnop.addEventListener('click', () => {
+        chrome.runtime.sendMessage({ action: 'open-settings-window' });
     });
-    toggleBatterijKnop.addEventListener('click', async () => {
-        toonBatterij = !toonBatterij;
-        applyBatteryVisibility(toonBatterij);
-        await chrome.storage.local.set({ toonBatterij: toonBatterij });
-    });
-    toggleDatumKnop.addEventListener('click', async () => {
-        let { isDatumVisible } = await chrome.storage.local.get('isDatumVisible');
-        const nieuweZichtbaarheid = isDatumVisible === undefined ? !standaardInstellingen.isDatumVisible : !isDatumVisible;
-        applyDatumVisibility(nieuweZichtbaarheid);
-        await chrome.storage.local.set({ isDatumVisible: nieuweZichtbaarheid });
-    });
-    toggleDagNaamKnop.addEventListener('click', toggleDayOfWeek);
-    toggleJaarKnop.addEventListener('click', async () => {
-        let { showYear: currentShowYear } = await chrome.storage.local.get('showYear');
-        showYear = currentShowYear === undefined ? !standaardInstellingen.showYear : !currentShowYear;
-        await chrome.storage.local.set({ showYear: showYear });
-        await updateKlok();
-    });
-    toonInstellingenKnop.addEventListener('click', toggleInstellingenPaneel);
-    bewaarFavorietKnop.addEventListener('click', bewaarFavorieteInstellingen);
-    herstelStandaardKnop.addEventListener('click', herstelStandaardInstellingen);
-    herstelFavorietKnop.addEventListener('click', herstelFavorieteInstellingen);
     toggleNotepadKnop.addEventListener('click', toggleUserPreferenceNotepad);
-    if (toggleContextMenuKnop) {
-        toggleContextMenuKnop.addEventListener('click', async () => {
-            isContextMenuEnabled = !isContextMenuEnabled;
-            updateToggleButtonTexts();
-            await chrome.storage.local.set({ isContextMenuEnabled: isContextMenuEnabled });
-        });
-    }
-    if (toggleNotepadAddPositionKnop) {
-        toggleNotepadAddPositionKnop.addEventListener('click', async () => {
-            addAtTop = !addAtTop;
-            updateToggleButtonTexts();
-            await chrome.storage.local.set({ addAtTop: addAtTop });
-        });
-    }
     if (addNoteBtn) {
         addNoteBtn.addEventListener('click', addNote);
     }
@@ -967,51 +612,13 @@ function setupEventListeners() {
             const modes = ['left', 'center', 'right'];
             const nextIdx = (modes.indexOf(notepadTextAlign) + 1) % modes.length;
             const nextMode = modes[nextIdx];
-            
+
             if (notepadArea) notepadArea.style.textAlign = nextMode;
-            if (notepadTextAlignSelect) notepadTextAlignSelect.value = nextMode;
             updateQuickAlignButtonIcon(nextMode);
             await chrome.storage.local.set({ notepadTextAlign: nextMode });
         });
     }
     startScreensaverKnop.addEventListener('click', toggleScreensaver);
-    if (downloadNotepadKnop) {
-        downloadNotepadKnop.addEventListener('click', async () => {
-            const content = notepadArea.value;
-
-            // Try to use File System Access API if available
-            if ('showSaveFilePicker' in window) {
-                try {
-                    const handle = await window.showSaveFilePicker({
-                        suggestedName: 'notepad.txt',
-                        types: [{
-                            description: 'Text file',
-                            accept: { 'text/plain': ['.txt'] },
-                        }],
-                    });
-                    const writable = await handle.createWritable();
-                    await writable.write(content);
-                    await writable.close();
-                    return; // Success
-                } catch (err) {
-                    // If user cancels, we just stop. If other error, we might fallback.
-                    if (err.name === 'AbortError') return;
-                    console.error('File System Access API failed, falling back to download:', err);
-                }
-            }
-
-            // Fallback to traditional download
-            const blob = new Blob([content], { type: 'text/plain' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'notepad.txt';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        });
-    }
     stopAlarmKnop.addEventListener('click', () => {
         chrome.runtime.sendMessage({ action: 'stop-alarm-sound' });
         stopAlarmKnop.classList.add('hidden');
@@ -1049,23 +656,13 @@ function setupEventListeners() {
         toggleScreensaver();
     });
 
-    klokPositieSelect.addEventListener('input', (e) => applyAndSaveSetting('klokPositie', e.target.value));
-
-    fontTijdInput.addEventListener('input', (e) => applyAndSaveSetting('fontTijd', e.target.value, tijdElement, 'fontFamily'));
-    grootteTijdInput.addEventListener('input', (e) => {
-        const waarde = parseFloat(e.target.value);
-        applyAndSaveSetting('grootteTijd', waarde, tijdElement, 'fontSize');
-        if (snelIcoontjes) snelIcoontjes.style.fontSize = waarde + 'em';
-    });
-    paddingOnderTijdInput.addEventListener('input', (e) => applyAndSaveSetting('paddingOnderTijd', parseInt(e.target.value), tijdElement, 'marginBottom'));
-    paddingBovenTijdInput.addEventListener('input', (e) => applyAndSaveSetting('paddingBovenTijd', parseInt(e.target.value), tijdElement, 'marginTop'));
-    fontDatumInput.addEventListener('input', (e) => applyAndSaveSetting('fontDatum', e.target.value, datumElement, 'fontFamily'));
-    grootteDatumInput.addEventListener('input', (e) => applyAndSaveSetting('grootteDatum', parseFloat(e.target.value), datumElement, 'fontSize'));
-    paddingOnderDatumInput.addEventListener('input', (e) => applyAndSaveSetting('paddingOnderDatum', parseInt(e.target.value), datumElement, 'paddingBottom'));
-    fontBatterijInput.addEventListener('input', (e) => applyAndSaveSetting('fontBatterij', e.target.value, batterijStatusElement, 'fontFamily'));
-    grootteBatterijInput.addEventListener('input', (e) => applyAndSaveSetting('grootteBatterij', parseFloat(e.target.value), batterijStatusElement, 'fontSize'));
-    paddingOnderBatterijInput.addEventListener('input', (e) => applyAndSaveSetting('paddingOnderBatterij', parseInt(e.target.value), batterijStatusElement, 'paddingBottom'));
-    breedteBatterijInput.addEventListener('input', (e) => applyAndSaveSetting('breedteBatterij', parseFloat(e.target.value), batterijStatusElement, 'transform'));
+    if (tijdElement) {
+        tijdElement.addEventListener('dblclick', () => {
+            if (isScreensaverActive) return;
+            const volgendeWeergave = klokWeergave === 'analog' ? 'digital' : 'analog';
+            setKlokWeergave(volgendeWeergave);
+        });
+    }
 
     if (notepadArea) {
         notepadArea.addEventListener('input', saveNotepadContent);
@@ -1123,53 +720,39 @@ function setupEventListeners() {
             }
         });
     }
-    if (notepadTextAlignSelect) notepadTextAlignSelect.addEventListener('input', (e) => applyAndSaveSetting('notepadTextAlign', e.target.value, notepadArea, 'textAlign'));
-    if (fontNotepadInput) fontNotepadInput.addEventListener('input', (e) => applyAndSaveSetting('fontNotepad', e.target.value, notepadArea, 'fontFamily'));
-    if (grootteNotepadInput) grootteNotepadInput.addEventListener('input', (e) => applyAndSaveSetting('grootteNotepad', parseFloat(e.target.value), notepadArea, 'fontSize'));
 
-    kleurTijdInput.addEventListener('input', (e) => applyAndSaveSetting('kleurTijd', e.target.value, tijdElement, 'color'));
-    kleurDatumInput.addEventListener('input', (e) => applyAndSaveSetting('kleurDatum', e.target.value, datumElement, 'color'));
-    kleurBatterijInput.addEventListener('input', (e) => applyAndSaveSetting('kleurBatterij', e.target.value, batterijStatusElement, 'color'));
-    if (kleurNotepadInput) kleurNotepadInput.addEventListener('input', (e) => applyAndSaveSetting('kleurNotepad', e.target.value, notepadArea, 'color'));
-    achtergrondKleurInput.addEventListener('input', (e) => applyAndSaveSetting('achtergrondKleur', e.target.value, document.body, 'backgroundColor'));
+    // Listen for live changes from the Settings window or context menu
+    chrome.storage.onChanged.addListener(async (changes, area) => {
+        if (area !== 'local') return;
 
-    achtergrondElementenKleurInput.addEventListener('input', async (e) => {
-        const val = e.target.value;
-        if (notepadArea) notepadArea.style.backgroundColor = val;
-        await chrome.storage.local.set({ achtergrondElementenKleur: val });
-    });
-
-    if (iconColorPicker) {
-        iconColorPicker.addEventListener('input', (e) => {
-            chrome.storage.local.set({ iconColor: e.target.value }, () => {
-                chrome.runtime.sendMessage({ action: 'redraw-icon' });
-            });
-        });
-    }
-
-    // System theme change listener
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateFlatpickrTheme);
-
-    // Listen for storage changes
-    chrome.storage.onChanged.addListener((changes, area) => {
-        if (area === 'local') {
-            if (changes.notes) {
-                notes = changes.notes.newValue || [];
-                const activeNote = notes.find(n => n.id === activeNoteId);
-                if (notepadArea && activeNote && notepadArea.value !== activeNote.content) {
-                    notepadArea.value = activeNote.content;
-                }
-                renderTabs();
-                updateStorageUsage();
+        if (changes.notes) {
+            notes = changes.notes.newValue || [];
+            const activeNote = notes.find(n => n.id === activeNoteId);
+            if (notepadArea && activeNote && notepadArea.value !== activeNote.content) {
+                notepadArea.value = activeNote.content;
             }
-            if (changes.activeNoteId) {
-                activeNoteId = changes.activeNoteId.newValue;
-                const activeNote = notes.find(n => n.id === activeNoteId);
-                if (notepadArea && activeNote) {
-                    notepadArea.value = activeNote.content;
-                }
-                renderTabs();
+            renderTabs();
+        }
+        if (changes.activeNoteId) {
+            activeNoteId = changes.activeNoteId.newValue;
+            const activeNote = notes.find(n => n.id === activeNoteId);
+            if (notepadArea && activeNote) {
+                notepadArea.value = activeNote.content;
             }
+            renderTabs();
+        }
+
+        const nonNoteChange = Object.keys(changes).some(
+            (key) => key !== 'notes' && key !== 'activeNoteId' && key !== 'windowWidth' && key !== 'windowHeight'
+        );
+        if (nonNoteChange) {
+            const latest = await chrome.storage.local.get(standaardInstellingen);
+            applyAllSettings(latest);
+            applyDatumVisibility(latest.isDatumVisible);
+            applyBatteryVisibility(latest.toonBatterij);
+            applyNotepadVisualSettings(latest);
+            await updateKlok();
+            await updateActualNotepadVisibility();
         }
     });
 
@@ -1195,6 +778,7 @@ function setupEventListeners() {
 
 async function initializeClock() {
     initializeDOMReferences();
+    buildAnalogClockTicks();
     applyTranslations();
     await laadInstellingen();
     document.body.style.visibility = 'visible';
@@ -1202,17 +786,8 @@ async function initializeClock() {
     setupEventListeners();
     clockInterval = setInterval(updateKlok, 1000);
 
-    // Check for openSettings parameter
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('openSettings') === 'true') {
-        if (instellingenPaneel && instellingenPaneel.classList.contains('hidden')) {
-            toggleInstellingenPaneel();
-        }
-    }
-
     document.dispatchEvent(new CustomEvent('clockInitialized'));
 }
-
 
 document.addEventListener('DOMContentLoaded', initializeClock);
 
@@ -1229,9 +804,5 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                 stopAlarmKnop.classList.add('hidden');
             }
         }, alarmDurationInMs);
-    } else if (request.action === 'open-settings') {
-        if (instellingenPaneel && instellingenPaneel.classList.contains('hidden')) {
-            toggleInstellingenPaneel();
-        }
     }
 });

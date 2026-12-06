@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="settingsPageTitle">Settings</title>
+    <link rel="stylesheet" href="lib/flatpickr/flatpickr.min.css" id="flatpickr-light-theme" disabled>
+    <link rel="stylesheet" href="lib/flatpickr/flatpickr.dark.min.css" id="flatpickr-dark-theme">
+    <link rel="stylesheet" href="settings_style.css">
+</head>
+<body>
+    <header class="settings-header">
+        <h1 id="settingsTitleText">Settings</h1>
+        <span id="active-mode-badge" class="mode-badge"></span>
+    </header>
+
+    <nav class="settings-tabs" role="tablist" aria-label="Settings">
+        <button type="button" class="tab-btn active" role="tab" id="tab-clock" aria-selected="true" aria-controls="panel-clock" tabindex="0"></button>
+        <button type="button" class="tab-btn" role="tab" id="tab-colors" aria-selected="false" aria-controls="panel-colors" tabindex="-1"></button>
+        <button type="button" class="tab-btn" role="tab" id="tab-date-battery" aria-selected="false" aria-controls="panel-date-battery" tabindex="-1"></button>
+        <button type="button" class="tab-btn" role="tab" id="tab-alarms" aria-selected="false" aria-controls="panel-alarms" tabindex="-1"></button>
+        <button type="button" class="tab-btn" role="tab" id="tab-notepad" aria-selected="false" aria-controls="panel-notepad" tabindex="-1"></button>
+    </nav>
+
+    <main class="settings-body">
+        <!-- Tab 1: Klok -->
+        <section class="tab-panel" id="panel-clock" role="tabpanel" aria-labelledby="tab-clock">
+            <div class="setting-card">
+                <h2 id="timeLabel">Time</h2>
+                <div class="field">
+                    <label for="klok-weergave" id="lblKlokWeergave"></label>
+                    <select id="klok-weergave">
+                        <option value="digital" id="optWeergaveDigital"></option>
+                        <option value="analog" id="optWeergaveAnalog"></option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="klok-positie-select" id="lblKlokPositie"></label>
+                    <select id="klok-positie-select">
+                        <option value="top-left" id="optPosTopLeft"></option>
+                        <option value="top-center" id="optPosTopCenter"></option>
+                        <option value="top-right" id="optPosTopRight"></option>
+                        <option value="center-center" id="optPosCenterCenter"></option>
+                        <option value="bottom-left" id="optPosBottomLeft"></option>
+                        <option value="bottom-center" id="optPosBottomCenter"></option>
+                        <option value="bottom-right" id="optPosBottomRight"></option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="setting-card">
+                <h2 id="lblVisibilityGroup">Visibility</h2>
+                <div class="toggle-row">
+                    <span id="lblToggleSeconden"></span>
+                    <label class="switch"><input type="checkbox" id="toggle-seconden"><span class="slider round"></span></label>
+                </div>
+                <div class="toggle-row">
+                    <span id="lblToggleDatum"></span>
+                    <label class="switch"><input type="checkbox" id="toggle-datum"><span class="slider round"></span></label>
+                </div>
+                <div class="toggle-row">
+                    <span id="lblToggleDagNaam"></span>
+                    <label class="switch"><input type="checkbox" id="toggle-dag-naam"><span class="slider round"></span></label>
+                </div>
+                <div class="toggle-row">
+                    <span id="lblToggleJaar"></span>
+                    <label class="switch"><input type="checkbox" id="toggle-jaar"><span class="slider round"></span></label>
+                </div>
+                <div class="toggle-row">
+                    <span id="lblToggleBatterij"></span>
+                    <label class="switch"><input type="checkbox" id="toggle-batterij"><span class="slider round"></span></label>
+                </div>
+            </div>
+
+            <div class="setting-card">
+                <h2 id="lblTypographyGroup">Typography &amp; Spacing</h2>
+                <div class="field">
+                    <label for="font-tijd" id="lblFontTijd"></label>
+                    <select id="font-tijd">
+                        <option value="Arial, sans-serif">Arial</option>
+                        <option value="Verdana, sans-serif">Verdana</option>
+                        <option value="'Courier New', monospace">Courier New</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <div class="label-row">
+                        <label for="grootte-tijd" id="lblGrootteTijdText"></label>
+                        <span class="value-badge" id="weergave-grootte-tijd"></span>
+                    </div>
+                    <input type="range" id="grootte-tijd" min="1.0" max="7.0" step="0.1">
+                </div>
+                <div class="field">
+                    <div class="label-row">
+                        <label for="padding-boven-tijd" id="lblPaddingBovenTijdText"></label>
+                        <span class="value-badge" id="weergave-padding-boven-tijd"></span>
+                    </div>
+                    <input type="range" id="padding-boven-tijd" min="-15" max="50" step="1">
+                </div>
+                <div class="field">
+                    <div class="label-row">
+                        <label for="padding-onder-tijd" id="lblPaddingOnderTijdText"></label>
+                        <span class="value-badge" id="weergave-padding-onder-tijd"></span>
+                    </div>
+                    <input type="range" id="padding-onder-tijd" min="-12" max="50" step="1">
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 2: Kleuren -->
+        <section class="tab-panel hidden" id="panel-colors" role="tabpanel" aria-labelledby="tab-colors">
+            <p class="scheme-hint" id="scheme-hint-text"></p>
+            <div class="setting-card">
+                <div class="color-row">
+                    <label for="kleur-tijd" id="lblKleurTijd"></label>
+                    <input type="color" id="kleur-tijd">
+                </div>
+                <div class="color-row">
+                    <label for="kleur-datum" id="lblKleurDatum"></label>
+                    <input type="color" id="kleur-datum">
+                </div>
+                <div class="color-row">
+                    <label for="kleur-batterij" id="lblKleurBatterij"></label>
+                    <input type="color" id="kleur-batterij">
+                </div>
+                <div class="color-row">
+                    <label for="kleur-notepad" id="lblKleurNotepad"></label>
+                    <input type="color" id="kleur-notepad">
+                </div>
+                <div class="color-row">
+                    <label for="achtergrond-kleur" id="lblAchtergrondKleur"></label>
+                    <input type="color" id="achtergrond-kleur">
+                </div>
+                <div class="color-row">
+                    <label for="achtergrond-elementen-kleur" id="lblAchtergrondElementen"></label>
+                    <input type="color" id="achtergrond-elementen-kleur">
+                </div>
+                <div class="color-row">
+                    <label for="icon-color-picker" id="lblIconColor"></label>
+                    <input type="color" id="icon-color-picker" value="#FFFFFF">
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 3: Datum & Batterij -->
+        <section class="tab-panel hidden" id="panel-date-battery" role="tabpanel" aria-labelledby="tab-date-battery">
+            <div class="setting-card">
+                <h2 id="dateLabel">Date</h2>
+                <div class="field">
+                    <label for="font-datum" id="lblFontDatum"></label>
+                    <select id="font-datum">
+                        <option value="Arial, sans-serif">Arial</option>
+                        <option value="Verdana, sans-serif">Verdana</option>
+                        <option value="'Courier New', monospace">Courier New</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <div class="label-row">
+                        <label for="grootte-datum" id="lblGrootteDatumText"></label>
+                        <span class="value-badge" id="weergave-grootte-datum"></span>
+                    </div>
+                    <input type="range" id="grootte-datum" min="1.0" max="3.0" step="0.1">
+                </div>
+                <div class="field">
+                    <div class="label-row">
+                        <label for="padding-onder-datum" id="lblPaddingOnderDatumText"></label>
+                        <span class="value-badge" id="weergave-padding-onder-datum"></span>
+                    </div>
+                    <input type="range" id="padding-onder-datum" min="0" max="50" step="1">
+                </div>
+            </div>
+
+            <div class="setting-card">
+                <h2 id="batteryLabel">Battery</h2>
+                <div class="field">
+                    <label for="font-batterij" id="lblFontBatterij"></label>
+                    <select id="font-batterij">
+                        <option value="Arial, sans-serif">Arial</option>
+                        <option value="Verdana, sans-serif">Verdana</option>
+                        <option value="'Courier New', monospace">Courier New</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <div class="label-row">
+                        <label for="grootte-batterij" id="lblGrootteBatterijText"></label>
+                        <span class="value-badge" id="weergave-grootte-batterij"></span>
+                    </div>
+                    <input type="range" id="grootte-batterij" min="1.0" max="3.0" step="0.1">
+                </div>
+                <div class="field">
+                    <div class="label-row">
+                        <label for="breedte-batterij" id="lblBreedteBatterijText"></label>
+                        <span class="value-badge" id="weergave-breedte-batterij"></span>
+                    </div>
+                    <input type="range" id="breedte-batterij" min="0.5" max="2.5" step="0.05">
+                </div>
+                <div class="field">
+                    <div class="label-row">
+                        <label for="padding-onder-batterij" id="lblPaddingOnderBatterijText"></label>
+                        <span class="value-badge" id="weergave-padding-onder-batterij"></span>
+                    </div>
+                    <input type="range" id="padding-onder-batterij" min="0" max="50" step="1">
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 4: Alarmen -->
+        <section class="tab-panel hidden" id="panel-alarms" role="tabpanel" aria-labelledby="tab-alarms">
+            <div class="setting-card">
+                <div class="card-header-row">
+                    <h2>Alarm 1</h2>
+                    <label class="switch"><input type="checkbox" id="alarm-toggle-1"><span class="slider round"></span></label>
+                </div>
+                <div class="field">
+                    <input type="text" id="alarm-tijd-1" class="time-picker">
+                </div>
+                <div class="alarm-row">
+                    <div class="field">
+                        <label for="alarm-geluid-1" id="lblAlarmSound1"></label>
+                        <select id="alarm-geluid-1">
+                            <option value="beep">Beep</option>
+                            <option value="bell">Bell</option>
+                            <option value="digital">Digital</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="alarm-duur-1" id="lblAlarmDuration1"></label>
+                        <input type="number" id="alarm-duur-1" min="1" max="60" value="5">
+                    </div>
+                </div>
+            </div>
+
+            <div class="setting-card">
+                <div class="card-header-row">
+                    <h2>Alarm 2</h2>
+                    <label class="switch"><input type="checkbox" id="alarm-toggle-2"><span class="slider round"></span></label>
+                </div>
+                <div class="field">
+                    <input type="text" id="alarm-tijd-2" class="time-picker">
+                </div>
+                <div class="alarm-row">
+                    <div class="field">
+                        <label for="alarm-geluid-2" id="lblAlarmSound2"></label>
+                        <select id="alarm-geluid-2">
+                            <option value="beep">Beep</option>
+                            <option value="bell">Bell</option>
+                            <option value="digital">Digital</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="alarm-duur-2" id="lblAlarmDuration2"></label>
+                        <input type="number" id="alarm-duur-2" min="1" max="60" value="5">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 5: Kladblok -->
+        <section class="tab-panel hidden" id="panel-notepad" role="tabpanel" aria-labelledby="tab-notepad">
+            <div class="setting-card">
+                <h2 id="notepadLabel">Notepad</h2>
+                <div class="field">
+                    <label for="font-notepad" id="lblFontNotepad"></label>
+                    <select id="font-notepad">
+                        <option value="Arial, sans-serif">Arial</option>
+                        <option value="Verdana, sans-serif">Verdana</option>
+                        <option value="'Courier New', monospace">Courier New</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <div class="label-row">
+                        <label for="grootte-notepad" id="lblGrootteNotepadText"></label>
+                        <span class="value-badge" id="weergave-grootte-notepad"></span>
+                    </div>
+                    <input type="range" id="grootte-notepad" min="1.0" max="3.0" step="0.1">
+                </div>
+                <div class="field">
+                    <label for="notepad-text-align" id="lblNotepadTextAlign"></label>
+                    <select id="notepad-text-align">
+                        <option value="left" id="optTextAlignLeft"></option>
+                        <option value="center" id="optTextAlignCenter"></option>
+                        <option value="right" id="optTextAlignRight"></option>
+                    </select>
+                </div>
+                <button type="button" id="download-notepad" class="secondary-btn full-width"></button>
+            </div>
+
+            <div class="setting-card">
+                <h2 id="lblContextMenuGroup">Context Menu</h2>
+                <div class="toggle-row">
+                    <span id="lblContextMenuEnable"></span>
+                    <button type="button" id="toggle-context-menu" class="pill-btn"></button>
+                </div>
+                <div class="toggle-row">
+                    <span id="lblNotepadAddPosition"></span>
+                    <button type="button" id="toggle-notepad-add-position" class="pill-btn"></button>
+                </div>
+                <div id="storage-monitor">
+                    <span id="storage-text"></span>
+                    <div id="storage-bar-container">
+                        <div id="storage-bar-fill"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="settings-footer">
+        <button type="button" id="bewaar-favoriet" class="secondary-btn"></button>
+        <button type="button" id="herstel-favoriet" class="secondary-btn"></button>
+        <button type="button" id="herstel-standaard" class="secondary-btn"></button>
+    </footer>
+
+    <div id="status-message"></div>
+
+    <script src="lib/flatpickr/flatpickr.min.js"></script>
+    <script src="shared_settings.js"></script>
+    <script src="settings_script.js"></script>
+</body>
+</html>
