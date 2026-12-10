@@ -17,6 +17,8 @@ let clockInterval = null;
 let notes = [];
 let activeNoteId = null;
 let kleurenschemas = null;
+let faviconLink = null;
+let faviconLastKey = '';
 
 function initializeDOMReferences() {
     tijdElement = document.getElementById('tijd');
@@ -28,6 +30,7 @@ function initializeDOMReferences() {
     wijzerSeconde = document.getElementById('wijzer-seconde');
     snelIcoontjes = document.getElementById('snel-icoontjes');
     datumElement = document.getElementById('datum');
+    faviconLink = document.getElementById('klok-favicon');
     batterijStatusElement = document.getElementById('batterij-status');
     klokContainer = document.getElementById('klok-container');
     statusMessageElement = document.getElementById('status-message');
@@ -406,6 +409,48 @@ function renameNote(id) {
 }
 
 
+// Titelbalk-icoon van het venster = favicon van deze pagina. Teken er een
+// dynamisch klokje in, identiek aan het toolbar-icoon (background.js).
+function updateFaviconClock(nu) {
+    if (!faviconLink) return;
+    // Transparante achtergrond: de titelbalkkleur schijnt er exact doorheen.
+    // Wijzers contrasteren met de balk: donkere modus = ingestelde iconColor
+    // (zoals de toolbar), lichte modus = donker grijs.
+    const donkereModus = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const iconColor = donkereModus
+        ? (kleurenschemas?.[klokWeergave]?.iconColor || '#FFFFFF')
+        : '#202124';
+    const sleutel = `${nu.getHours()}:${nu.getMinutes()}|${iconColor}`;
+    if (sleutel === faviconLastKey) return;
+    faviconLastKey = sleutel;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const minutes = nu.getMinutes();
+    const minuteAngle = (minutes / 60) * 2 * Math.PI - Math.PI / 2;
+    const hourAngle = ((nu.getHours() % 12 + minutes / 60) / 12) * 2 * Math.PI - Math.PI / 2;
+    ctx.strokeStyle = iconColor;
+    ctx.fillStyle = iconColor;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(64, 64);
+    ctx.lineTo(64 + Math.cos(hourAngle) * 36, 64 + Math.sin(hourAngle) * 36);
+    ctx.stroke();
+    ctx.lineWidth = 6;
+    const afstandRand = Math.min(64 / Math.abs(Math.cos(minuteAngle)), 64 / Math.abs(Math.sin(minuteAngle)));
+    const lengte = afstandRand - 3;
+    ctx.beginPath();
+    ctx.moveTo(64, 64);
+    ctx.lineTo(64 + Math.cos(minuteAngle) * lengte, 64 + Math.sin(minuteAngle) * lengte);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(64, 64, 4, 0, 2 * Math.PI);
+    ctx.fill();
+    faviconLink.href = canvas.toDataURL('image/png');
+}
+
 async function updateKlok() {
     if (!chrome.runtime?.id) {
         if (clockInterval) clearInterval(clockInterval);
@@ -414,6 +459,7 @@ async function updateKlok() {
     if (!tijdElement || !datumElement) return;
     if (toonBatterij) updateBatteryStatus();
     const nu = new Date();
+    updateFaviconClock(nu);
     let uren = nu.getHours().toString().padStart(2, '0');
     let minuten = nu.getMinutes().toString().padStart(2, '0');
     let tijdString = `${uren}:${minuten}`;
@@ -610,6 +656,11 @@ async function updateBatteryStatus() {
 }
 
 function setupEventListeners() {
+    // Licht/donker wisselen: favicon (titelbalk-icoon) meteen opnieuw tekenen.
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => {
+        faviconLastKey = '';
+        updateKlok();
+    });
     toonInstellingenKnop.addEventListener('click', () => {
         chrome.runtime.sendMessage({ action: 'open-settings-window' });
     });
