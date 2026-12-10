@@ -187,7 +187,18 @@ function applyAllSettings(settings) {
         // values are possible: this allows closing the gap to the date.
         tijdElement.style.paddingBottom = '';
         tijdElement.style.marginBottom = settings.paddingOnderTijd + 'px';
-        tijdElement.style.marginTop = settings.paddingBovenTijd + 'px';
+        // Analoog: de wijzerplaatrand (r=46 + halve streek) zit 2,9% van de
+        // SVG-hoogte binnen de box. Bij een bovenpositie de marge zo kiezen dat
+        // die rand de vensterrand precies raakt; bij andere posities nooit
+        // negatief, anders schuift de plaat over de containerrand heen.
+        let bovemarge = settings.paddingBovenTijd;
+        if (klokWeergave === 'analog') {
+            const isBoven = (actiefSchema.klokPositie || '').startsWith('top');
+            bovemarge = isBoven && tijdAnaloogElement
+                ? -0.029 * tijdAnaloogElement.clientHeight + Math.max(0, settings.paddingBovenTijd)
+                : Math.max(0, settings.paddingBovenTijd);
+        }
+        tijdElement.style.marginTop = bovemarge + 'px';
     }
     if (snelIcoontjes) {
         // De icoontjes naast de cijfers staan in em: zo schalen ze mee
