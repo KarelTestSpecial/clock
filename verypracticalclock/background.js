@@ -236,10 +236,12 @@ async function createClockWindow(query = "") {
 chrome.action.onClicked.addListener(async () => {
     const existingWindow = await findClockWindow();
     if (existingWindow) {
+        // Venster bestaat al: breng het naar voren en geef het focus. Nooit verbergen/verwijderen.
         try {
-            await chrome.windows.remove(existingWindow.id);
+            await chrome.windows.update(existingWindow.id, { focused: true });
         } catch (e) {
-            // Ignore error if window was already closed.
+            // Venster tussentijds gesloten → maak een nieuw venster aan.
+            await createClockWindow();
         }
     } else {
         await createClockWindow();

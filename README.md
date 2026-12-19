@@ -4,7 +4,7 @@ A simple, clean, and highly customizable clock that opens in a minimal window. D
 
 ## Usage
 
-Click the clock icon in your browser's toolbar to open the clock window. Clicking the icon again will close it.
+Click the clock icon in your browser's toolbar to open the clock window. The window blijft open tot jij het zelf sluit (een klik op het icoon opent het venster altijd; het verbergt het niet meer).
 
 ### Keyboard Shortcuts (Notepad)
 When typing inside the notepad, you can quickly navigate between note tabs without using the mouse:
