@@ -248,12 +248,6 @@
     "notepadPositionBottomText": {
         "message": "BOTTOM"
     },
-    "notificationUpdateTitle": {
-        "message": "New in Analog & Digital Clock"
-    },
-    "notificationUpdateMessage": {
-        "message": "Switch between digits or hands (Settings → Time) or double-click the clock. Analog and digital each keep their own color scheme and clock position! Click here to open Settings."
-    },
     "lblContextMenuGroup": {
         "message": "Context Menu Option"
     },

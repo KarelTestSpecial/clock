@@ -248,12 +248,6 @@
     "notepadPositionBottomText": {
         "message": "ONDERAAN"
     },
-    "notificationUpdateTitle": {
-        "message": "Nieuw in Analoge & Digitale Klok"
-    },
-    "notificationUpdateMessage": {
-        "message": "Kies tussen cijfers of wijzers (Instellingen → Tijd) of dubbelklik op de klok om te wisselen. Analoog en digitaal bewaren elk hun eigen kleurenschema en klokpositie! Klik hier om Instellingen te openen."
-    },
     "lblContextMenuGroup": {
         "message": "Context menu optie"
     },
